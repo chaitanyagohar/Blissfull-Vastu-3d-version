@@ -31,9 +31,6 @@ export const POSES: Pose[] = [
   /* 7 final */      { cam: [0, 2.3, 2.9], look: [0, 0.35, 0], bg: '#FFF6EC', line: '#674C37', tile: '#CEC1B5', glow: '#FFD4AE', slab: 0.14, numH: 0, spread: 0, plan: 0, nums: 0, orbit: 0.15, stars: 0, dim: 0, cGlow: 0.6, shadow: 0.5, sun: 0, floor: 0, jaali: 0, amb: 0.95 }
 ];
 
-export const SHIFT = [0, 0.9, 1.2, 1.0, 0.7, 0, 0, 0];
-export const LIFT = [0.3, 0.6, 1.1, 0.7, 0.6, 0.4, 0, 0.3];
-
 const Y = new THREE.Vector3(0, 1, 0);
 const tmp = new THREE.Vector3();
 function camOf(i: number, l: number, out: THREE.Vector3) {

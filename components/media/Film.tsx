@@ -10,7 +10,8 @@ export default function Film({ id, className = '' }: { id: string; className?: s
   useEffect(() => {
     if (!s.ready) return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    setPlay(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !conn?.saveData && window.innerWidth > 820);
+    const frame = requestAnimationFrame(() => setPlay(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !conn?.saveData && window.innerWidth > 820));
+    return () => cancelAnimationFrame(frame);
   }, [s.ready]);
   useEffect(() => {
     const v = ref.current;

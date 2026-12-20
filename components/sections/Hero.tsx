@@ -1,516 +1,91 @@
 'use client';
 
-/* Opening: drawing-sheet details + three alternating scenes (text ↔ image) while the 3D square unfolds. */
-
+import { useState } from 'react';
 import Image from 'next/image';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
-import gsap from 'gsap';
-
-import { useScrub } from '@/lib/useScrub';
+import Link from 'next/link';
 import { site } from '@/data/site';
-import Img from '@/components/media/Img';
-import VastuCompass from '@/components/editorial/VastuCompass';
-
+import { slot } from '@/data/media';
 import s from './Hero.module.css';
 
-const RIBBON = [
-  'Vastu',
-  'Numerology',
-  'Space',
-  'Direction',
-  'Alignment',
-  'Energy',
-  'Balance',
-  'Nine Zones',
-  'Nine Numbers',
-  'Harmony',
+const slides = [
+  { title: 'Vastu', src: slot('interior').file, href: '/vastu-consultation', focus: '43% 50%' },
+  { title: 'Numerology', src: slot('numbers').file, href: '/numerology-consultation', focus: 'center' },
+  { title: 'Meet Anshikaa', src: site.photo.src, href: '/about', focus: site.photo.focus }
 ];
 
-type Scene = {
-  cls: string;
-  side: 'left' | 'right';
-  kicker: string;
-  text: ReactNode;
-  media: 'interior' | 'numbers' | 'portrait';
-};
-
-const SCENES: Scene[] = [
-  {
-    cls: 'scene-1',
-    side: 'right',
-    kicker: '01 · Space',
-    text: (
-      <>
-        Every room <em>faces</em> somewhere.
-      </>
-    ),
-    media: 'interior',
-  },
-  {
-    cls: 'scene-2',
-    side: 'left',
-    kicker: '02 · Number',
-    text: (
-      <>
-        Every name <em>adds up</em> to something.
-      </>
-    ),
-    media: 'numbers',
-  },
-  {
-    cls: 'scene-3',
-    side: 'right',
-    kicker: `03 · ${site.name}`,
-    text: (
-      <>
-        {site.firstName} reads <em>where the two meet.</em>
-      </>
-    ),
-    media: 'portrait',
-  },
-];
-
-function useIST() {
-  const [t, setT] = useState('--:--');
-
-  useEffect(() => {
-    const f = new Intl.DateTimeFormat('en-IN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone: 'Asia/Kolkata',
-    });
-
-    const u = () => setT(f.format(new Date()));
-
-    u();
-
-    const id = setInterval(u, 30000);
-
-    return () => clearInterval(id);
-  }, []);
-
-  return t;
+function Dial() {
+  return (
+    <svg viewBox="-300 -300 600 600" aria-hidden="true" className={s.dial}>
+      <g stroke="currentColor" fill="none">
+        <circle r="274" opacity=".45" strokeWidth=".8" />
+        <circle r="235" strokeWidth="1.2" />
+        <circle r="225" opacity=".6" strokeWidth=".8" />
+        <g className={s.ticks}>
+          {Array.from({ length: 120 }, (_, i) => <path key={i} transform={`rotate(${i * 3})`}
+            d={i % 5 ? 'M0 -235v5' : 'M0 -235v10'} strokeWidth={i % 5 ? 1 : 2} />)}
+        </g>
+      </g>
+      {['N','NE','E','SE','S','SW','W','NW'].map((dir, i) => (
+        <g key={dir} transform={`rotate(${i * 45})`}>
+          <path d="M0 -280 4 -274 0 -268 -4 -274Z" fill="currentColor" />
+          <text transform={`translate(0 -254) rotate(${-i * 45})`} fontSize={i % 2 ? 13 : 18}
+            textAnchor="middle" dominantBaseline="central" fill="currentColor">{dir}</text>
+        </g>
+      ))}
+      <path d="M0 -296 6 -280 0 -283 -6 -280Z" fill="currentColor" />
+      <g className={s.orbit}><circle cx="274" cy="0" r="9" fill="currentColor" />
+        <circle cx="274" cy="0" r="14" fill="none" stroke="currentColor" opacity=".5" /></g>
+    </svg>
+  );
 }
 
-const Compass = () => (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <circle
-      cx="8"
-      cy="8"
-      r="6.5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1"
-    />
-    <path
-      d="M8 3.2 9.4 8 8 12.8 6.6 8Z"
-      fill="currentColor"
-    />
-  </svg>
-);
-
-const Grid = () => (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <path
-      d="M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1"
-    />
-    <rect
-      x="6.6"
-      y="6.6"
-      width="2.8"
-      height="2.8"
-      fill="currentColor"
-    />
-  </svg>
-);
+function Arrow({ angle = 0 }: { angle?: number }) {
+  return <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+    strokeWidth="1.4" style={{ transform: `rotate(${angle}deg)` }} aria-hidden="true">
+    <path d="M2 10H18M11 3l7 7-7 7" />
+  </svg>;
+}
 
 export default function Hero() {
-  const ref = useRef<HTMLElement>(null);
-
-  const time = useIST();
-  const p = site.photo;
-
-  useEffect(() => {
-    let play: (() => void) | null = null;
-
-    const ctx = gsap.context(() => {
-      if (
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        return;
-      }
-
-      const tl = gsap.timeline({
-        paused: true,
-        defaults: {
-          ease: 'power3.out',
-        },
-      });
-
-      tl.from('.hero-label, .hero-chip', {
-        opacity: 0,
-        y: 12,
-        duration: 0.8,
-        stagger: 0.07,
-      })
-        .from(
-          '.hero-meta > *',
-          {
-            opacity: 0,
-            y: 10,
-            duration: 0.7,
-            stagger: 0.06,
-          },
-          '<0.1'
-        )
-        .from(
-          '.hero-title .ln > span',
-          {
-            yPercent: 115,
-            duration: 1.5,
-            ease: 'expo.out',
-            stagger: 0.12,
-          },
-          '-=0.6'
-        )
-        .from(
-          '.hero-h1-sub',
-          {
-            opacity: 0,
-            y: 10,
-            duration: 0.9,
-          },
-          '-=1.1'
-        )
-        .from(
-          '.hero-block',
-          {
-            opacity: 0,
-            y: 16,
-            duration: 0.9,
-          },
-          '-=0.9'
-        )
-        .from(
-          '.hero-foot, .hero-marquee',
-          {
-            opacity: 0,
-            duration: 1,
-          },
-          '-=0.8'
-        );
-
-      play = () => tl.play();
-
-      if (document.documentElement.dataset.loaded) {
-        play();
-      } else {
-        window.addEventListener('loader:done', play, {
-          once: true,
-        });
-      }
-    }, ref);
-
-    return () => {
-      if (play) {
-        window.removeEventListener('loader:done', play);
-      }
-
-      ctx.revert();
-    };
-  }, []);
-
-  useScrub(ref, (tl) => {
-    tl.to(
-      '.hero-title',
-      {
-        yPercent: -25,
-        opacity: 0,
-        duration: 0.2,
-      },
-      0.05
-    ).to(
-      '.hero-foot, .hero-meta, .hero-block, .hero-chip, .hero-label, .hero-marquee',
-      {
-        opacity: 0,
-        duration: 0.08,
-      },
-      0.04
-    );
-
-    SCENES.forEach((sc, i) => {
-      const at = 0.26 + i * 0.22;
-      const sel = `.${sc.cls}`;
-      const dir = sc.side === 'right' ? 1 : -1;
-
-      tl.set(
-        sel,
-        {
-          autoAlpha: 1,
-        },
-        at
-      )
-        .fromTo(
-          `${sel} .scene-img`,
-          {
-            clipPath: 'inset(100% 0% 0% 0%)',
-          },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            duration: 0.08,
-            ease: 'power2.out',
-          },
-          at
-        )
-        .fromTo(
-          `${sel} .scene-zoom`,
-          {
-            scale: 1.22,
-          },
-          {
-            scale: 1,
-            duration: 0.16,
-          },
-          at
-        )
-        .fromTo(
-          `${sel} .scene-text`,
-          {
-            autoAlpha: 0,
-            x: 70 * dir,
-          },
-          {
-            autoAlpha: 1,
-            x: 0,
-            duration: 0.08,
-            ease: 'power2.out',
-          },
-          at + 0.02
-        );
-
-      if (i < SCENES.length - 1) {
-        tl.to(
-          `${sel} .scene-img`,
-          {
-            clipPath: 'inset(0% 0% 100% 0%)',
-            duration: 0.06,
-            ease: 'power2.in',
-          },
-          at + 0.16
-        )
-          .to(
-            `${sel} .scene-text`,
-            {
-              autoAlpha: 0,
-              x: -50 * dir,
-              duration: 0.05,
-              ease: 'power2.in',
-            },
-            at + 0.16
-          )
-          .set(
-            sel,
-            {
-              autoAlpha: 0,
-            },
-            at + 0.22
-          );
-      } else {
-        tl.to(
-          sel,
-          {
-            autoAlpha: 0,
-            duration: 0.05,
-          },
-          0.94
-        );
-      }
-    });
-  });
-
+  const [index, setIndex] = useState(0);
+  const slide = slides[index];
   return (
-    <section
-      ref={ref}
-      id="top"
-      data-chapter="0"
-      className={`chapter ${s.root}`}
-      style={
-        {
-          '--h': '300vh',
-        } as CSSProperties
-      }
-      aria-labelledby="hero-title"
-    >
-      <div className={`stage hero ${s.stage}`}>
-        <div
-          className={s.glow}
-          aria-hidden="true"
-        />
-
-        {/* ---------- top ---------- */}
-
-        <div className={s.top}>
-          <div className={s.topLeft}>
-            <ul
-              className={s.chips}
-              aria-label="Disciplines"
-            >
-              <li
-                className={`hero-chip ${s.chip}`}
-              >
-                <Compass />
-                Vastu
-              </li>
-
-              <li
-                className={`hero-chip ${s.chip}`}
-              >
-                <Grid />
-                Numerology
-              </li>
-            </ul>
+    <section id="top" data-chapter="0" className={s.hero} aria-labelledby="hero-title">
+      <div className={s.layout}>
+        <div className={s.copy}>
+          <p className={s.eyebrow}>
+            <svg width="37" height="24" viewBox="0 0 37 24" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="M0 19H37M11 22H26M8 19a10.5 10.5 0 0 1 21 0" />
+              {Array.from({length: 9}, (_,i) => <path key={i} transform={`rotate(${i*20-80} 18.5 19)`} d="M18.5 6V1" />)}
+            </svg>
+            Vastu &amp; Numerology
+          </p>
+          <h1 className="display" id="hero-title">Space has<br />a <em>language.</em></h1>
+          <p className={s.lede}>Explore the layout of your home or the numbers in your name with <strong>{site.name}</strong>, online or in person across Delhi NCR.</p>
+          <div className={s.actions}>
+            <Link className="btn btn-solid" href="/contact">Book a consultation <Arrow angle={-45} /></Link>
+            <a className={s.explore} href="#services">Explore services <Arrow angle={90} /></a>
           </div>
         </div>
-
-        {/* ---------- hero title ---------- */}
-
-        <h1
-          id="hero-title"
-          className={`display hero-title ${s.title}`}
-        >
-          <span className="ln">
-            <span>Space has</span>
-          </span>
-
-          <span className="ln">
-            <span>
-              a <em>language.</em>
-            </span>
-          </span>
-
-          <span className="hero-h1-sub">
-            Vastu &amp; numerology consultations with{' '}
-            {site.name} · Delhi NCR
-          </span>
-        </h1>
-
-        {/* ---------- alternating scenes ---------- */}
-
-        <div className={s.scenes}>
-          {SCENES.map((sc, i) => (
-            <div
-              key={sc.cls}
-              className={`${sc.cls} ${s.scene} ${
-                sc.side === 'right'
-                  ? s.textRight
-                  : s.textLeft
-              }`}
-            >
-              <figure
-                className={`scene-img ${s.media}`}
-              >
-                <div
-                  className={`scene-zoom ${s.zoom}`}
-                >
-                  {sc.media === 'portrait' ? (
-                    p && (
-                      <Image
-                        src={p.src}
-                        alt={p.alt}
-                        fill
-                        sizes="(max-width: 820px) 46vw, 26vw"
-                        style={{
-                          objectFit: 'cover',
-                          objectPosition:
-                            p.focus || 'center',
-                        }}
-                      />
-                    )
-                  ) : (
-                    <Img
-                      id={sc.media}
-                      ratio="4 / 5"
-                      sizes="(max-width: 820px) 46vw, 26vw"
-                      className={s.img}
-                    />
-                  )}
-                </div>
-
-                <figcaption
-                  className={`label ${s.fig}`}
-                >
-                  Fig. 0{i + 1}
-                </figcaption>
-              </figure>
-
-              <div
-                className={`scene-text ${s.text}`}
-              >
-                <span className="label">
-                  {sc.kicker}
-                </span>
-
-                <p className="display">
-                  {sc.text}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* ---------- bottom ---------- */}
-
-        <div className={s.bottom}>
-          <div className={`hero-foot ${s.foot}`}>
-            <span className="label">
-              Online · In person · Hindi &amp; English
-            </span>
-
-            <span
-              className={`label ${s.cue}`}
-              aria-hidden="true"
-            >
-              <i />
-              Scroll · the grid opens
-            </span>
+        <div className={s.showcase} role="group" aria-label="Explore the practice">
+          <div className={s.art}>
+            <Dial />
+            <Link href={slide.href} className={s.window} aria-label={slide.title}>
+              <Image key={slide.src} src={slide.src} alt="" fill preload={index === 0}
+                sizes="(max-width: 820px) 96vw, (max-width: 1500px) 56vw, 920px"
+                style={{ objectFit: 'cover', objectPosition: slide.focus }} />
+            </Link>
           </div>
-
-          {/* Vastu Compass */}
-          <div
-            className={`hero-block ${s.compass}`}
-            aria-hidden="true"
-          >
-            <VastuCompass />
+          <div className={s.controls}>
+            <button aria-label="Previous image" onClick={() => setIndex((index + slides.length - 1) % slides.length)}><Arrow angle={180} /></button>
+            <span aria-live="polite" aria-atomic="true">0{index + 1} <i /> {slide.title}</span>
+            <button aria-label="Next image" onClick={() => setIndex((index + 1) % slides.length)}><Arrow /></button>
           </div>
         </div>
-
-        {/* ---------- marquee ---------- */}
-
-        <div
-          className={`hero-marquee ${s.marquee}`}
-          aria-hidden="true"
-        >
-          <div className={s.track}>
-            {[...RIBBON, ...RIBBON].map(
-              (w, i) => (
-                <span key={i}>
-                  {w}
-                  <i />
-                </span>
-              )
-            )}
-          </div>
-        </div>
+      </div>
+      <div className={s.bottom}>
+        <a href="#philosophy"><Arrow angle={90} /> Explore the nine squares</a>
+        <span>Hindi &amp; English</span>
       </div>
     </section>
   );
