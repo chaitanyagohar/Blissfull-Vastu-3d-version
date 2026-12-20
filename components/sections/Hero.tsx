@@ -3,89 +3,72 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { site } from '@/data/site';
-import { slot } from '@/data/media';
+import { bookHref } from '@/lib/links';
 import s from './Hero.module.css';
 
 const slides = [
-  { title: 'Vastu', src: slot('interior').file, href: '/vastu-consultation', focus: '43% 50%' },
-  { title: 'Numerology', src: slot('numbers').file, href: '/numerology-consultation', focus: 'center' },
-  { title: 'Meet Anshikaa', src: site.photo.src, href: '/about', focus: site.photo.focus }
-];
-
-function Dial() {
-  return (
-    <svg viewBox="-300 -300 600 600" aria-hidden="true" className={s.dial}>
-      <g stroke="currentColor" fill="none">
-        <circle r="274" opacity=".45" strokeWidth=".8" />
-        <circle r="235" strokeWidth="1.2" />
-        <circle r="225" opacity=".6" strokeWidth=".8" />
-        <g className={s.ticks}>
-          {Array.from({ length: 120 }, (_, i) => <path key={i} transform={`rotate(${i * 3})`}
-            d={i % 5 ? 'M0 -235v5' : 'M0 -235v10'} strokeWidth={i % 5 ? 1 : 2} />)}
-        </g>
-      </g>
-      {['N','NE','E','SE','S','SW','W','NW'].map((dir, i) => (
-        <g key={dir} transform={`rotate(${i * 45})`}>
-          <path d="M0 -280 4 -274 0 -268 -4 -274Z" fill="currentColor" />
-          <text transform={`translate(0 -254) rotate(${-i * 45})`} fontSize={i % 2 ? 13 : 18}
-            textAnchor="middle" dominantBaseline="central" fill="currentColor">{dir}</text>
-        </g>
-      ))}
-      <path d="M0 -296 6 -280 0 -283 -6 -280Z" fill="currentColor" />
-      <g className={s.orbit}><circle cx="274" cy="0" r="9" fill="currentColor" />
-        <circle cx="274" cy="0" r="14" fill="none" stroke="currentColor" opacity=".5" /></g>
-    </svg>
-  );
-}
+  {
+    id: 'vastu', title: 'Vastu', image: '/media/courtyard.webp',
+    line: 'A home in', accent: 'harmony.',
+    copy: 'Explore how light, direction and the layout of your home shape daily life with Anshikaa Purii.'
+  },
+  {
+    id: 'numerology', title: 'Numerology', image: '/media/study.webp',
+    line: 'Your name', accent: 'in numbers.',
+    copy: 'See how Anshikaa Purii reads the numbers in your name and birth date.'
+  }
+] as const;
 
 function Arrow({ angle = 0 }: { angle?: number }) {
   return <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-    strokeWidth="1.4" style={{ transform: `rotate(${angle}deg)` }} aria-hidden="true">
-    <path d="M2 10H18M11 3l7 7-7 7" />
+    strokeWidth="1.3" style={{ transform: `rotate(${angle}deg)` }} aria-hidden="true">
+    <path d="M1 10H18M11 3l7 7-7 7" />
   </svg>;
 }
 
 export default function Hero() {
   const [index, setIndex] = useState(0);
+  const [opened, setOpened] = useState(false);
   const slide = slides[index];
+  function change(step: number) {
+    setOpened(true);
+    setIndex(i => (i + step + slides.length) % slides.length);
+  }
   return (
     <section id="top" data-chapter="0" className={s.hero} aria-labelledby="hero-title">
-      <div className={s.layout}>
-        <div className={s.copy}>
-          <p className={s.eyebrow}>
-            <svg width="37" height="24" viewBox="0 0 37 24" fill="none" stroke="currentColor" aria-hidden="true">
-              <path d="M0 19H37M11 22H26M8 19a10.5 10.5 0 0 1 21 0" />
-              {Array.from({length: 9}, (_,i) => <path key={i} transform={`rotate(${i*20-80} 18.5 19)`} d="M18.5 6V1" />)}
-            </svg>
-            Vastu &amp; Numerology
-          </p>
-          <h1 className="display" id="hero-title">Space has<br />a <em>language.</em></h1>
-          <p className={s.lede}>Explore the layout of your home or the numbers in your name with <strong>{site.name}</strong>, online or in person across Delhi NCR.</p>
-          <div className={s.actions}>
-            <Link className="btn btn-solid" href="/contact">Book a consultation <Arrow angle={-45} /></Link>
-            <a className={s.explore} href="#services">Explore services <Arrow angle={90} /></a>
-          </div>
-        </div>
-        <div className={s.showcase} role="group" aria-label="Explore the practice">
-          <div className={s.art}>
-            <Dial />
-            <Link href={slide.href} className={s.window} aria-label={slide.title}>
-              <Image key={slide.src} src={slide.src} alt="" fill preload={index === 0}
-                sizes="(max-width: 820px) 96vw, (max-width: 1500px) 56vw, 920px"
-                style={{ objectFit: 'cover', objectPosition: slide.focus }} />
-            </Link>
-          </div>
-          <div className={s.controls}>
-            <button aria-label="Previous image" onClick={() => setIndex((index + slides.length - 1) % slides.length)}><Arrow angle={180} /></button>
-            <span aria-live="polite" aria-atomic="true">0{index + 1} <i /> {slide.title}</span>
-            <button aria-label="Next image" onClick={() => setIndex((index + 1) % slides.length)}><Arrow /></button>
-          </div>
-        </div>
+      <div className={s.art} aria-hidden="true">
+        <Image id="courtyard-image" src={slides[0].image} alt="" fill preload sizes="100vw" />
+        {opened && <Image src={slides[1].image} alt="" fill loading="eager" sizes="100vw" className={index ? s.active : s.inactive} />}
       </div>
-      <div className={s.bottom}>
-        <a href="#philosophy"><Arrow angle={90} /> Explore the nine squares</a>
-        <span>Hindi &amp; English</span>
+      <div className={s.wrap}>
+        <div className={s.content}>
+          <p className={s.kicker}><i aria-hidden="true" /> Vastu &amp; Numerology</p>
+          <div key={slide.id} className={s.story}>
+            <h1 className="display" id="hero-title">{slide.line}<br /><em>{slide.accent}</em></h1>
+            <p className={s.description}>{slide.copy}</p>
+          </div>
+          <div className={s.actions}>
+            <Link href={bookHref(slide.id)} className={s.primary}>Book a consultation <Arrow angle={-45} /></Link>
+            <a className={s.experience} href={index ? '#numerology' : '#philosophy'}>
+              <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
+                <path d="M12 1.7 22 7v10l-10 5.3L2 17V7ZM2 7l10 5.3L22 7M12 12.3v10M7 4.3l10 5.4" />
+              </svg>
+              {index ? 'Try the grid' : <><span className={s.three}>Explore in 3D</span><span className={s.flat}>Explore grid</span></>}
+            </a>
+          </div>
+        </div>
+        <div className={s.baseline}>
+          <a href="#services" className={s.discover}><Arrow angle={90} />Explore services</a>
+          <div className={s.controls} role="group" aria-label="Explore the practice">
+            <span className={s.caption} aria-live="polite" aria-atomic="true">
+              <span>{slide.title}</span> 0{index + 1}
+              <i aria-hidden="true"><b style={{ transform: `translateX(${index * 100}%)` }} /></i>
+              <span>0{slides.length}</span>
+            </span>
+            <button aria-label="Previous image" onClick={() => change(-1)}><Arrow angle={180} /></button>
+            <button aria-label="Next image" onClick={() => change(1)}><Arrow /></button>
+          </div>
+        </div>
       </div>
     </section>
   );

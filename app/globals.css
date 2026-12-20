@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --ink: #161c16; --ivory: #fff9eb; --gold: #f1cf93;
   --peach: #ffd4ae; --greige: #cec1b5; --coffee: #674c37; --espresso: #351c0c;
   --paper: #fbf7ef; --cream: #fff6ec; --greige-light: #eee6da; --bronze: #ba8655;
   --accent: #91471f; --sindoor: #9f3823; --line: #53280435;

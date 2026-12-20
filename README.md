@@ -1,6 +1,14 @@
 # Blissfull Vastu
 
-A Next.js App Router website for Anshikaa Purii’s Vastu and numerology practice. The homepage opens with a photo compass, service comparison and interactive chapters. Dedicated service pages, a practitioner profile and a contact page work independently of WebGL.
+The Next.js App Router site for Anshikaa Purii’s Vastu and numerology practice combines a photographic opening with the cream and terracotta consultation pages. A nine-square introduction opens onto a sunlit courtyard. The second panel leads to the Lo Shu grid. Each consultation has a direct enquiry link. Dedicated service pages, a practitioner profile and a contact page work independently of WebGL.
+
+## Loading screen
+
+[Arrival.tsx](components/ui/Arrival.tsx) draws the practice mark on a fresh homepage visit, in parallel with the normal page load. It waits for the opening image to decode and a 1.25-second drawing sequence. The screen opens in two panels, with a 3.1-second timeout and a CSS fallback. Visitors can skip with the button, a key or a scroll gesture.
+
+A tab-scoped `blissfull:intro` flag prevents repeats. To review it again, use a fresh private browsing session at the root URL without a fragment. Reduced motion, blocked storage, disabled scripts and direct section links bypass the introduction. The hero is server-rendered. No 3D bundle is required for the loader or gallery.
+
+The fixed navigation starts transparent over the photography. Scrolling reveals the ivory header. The mobile menu uses native dialog focus handling and respects reduced motion.
 
 ## Local development
 
