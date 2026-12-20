@@ -7,9 +7,9 @@ export const SEO_TITLE = `${site.brand} · Vastu & Numerology by ${site.name}, D
 export function pageMeta({ title = SEO_TITLE, description = site.description, path }: { title?: string; description?: string; path: string }): Metadata {
   const live = site.stage === 'live';
   return {
-    title: { absolute: title }, description, alternates: { canonical: path },
+    title: { absolute: title }, description, alternates: live ? { canonical: path } : undefined,
     robots: live ? { index: true, follow: true } : { index: false, follow: false },
-    openGraph: { title, description, url: path, siteName: site.brand, locale: 'en_IN', type: 'website' },
+    openGraph: { title, description, url: live ? path : undefined, siteName: site.brand, locale: 'en_IN', type: 'website' },
     twitter: { card: 'summary_large_image', title, description }
   };
 }

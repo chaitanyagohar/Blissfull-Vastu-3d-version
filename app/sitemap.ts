@@ -10,3 +10,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: new URL('/contact', site.url).toString(), lastModified: now, changeFrequency: 'yearly', priority: 0.7 }
   ];
 }
+
+export const dynamic = 'force-static';

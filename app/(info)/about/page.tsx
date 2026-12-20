@@ -1,28 +1,48 @@
-import type { Metadata } from 'next';
-import Image from 'next/image';
-import PageShell from '@/components/pages/PageShell';
 import JsonLd from '@/components/seo/JsonLd';
+import { Portrait } from '@/components/practice/Art';
+import { Label, Book, Facts, Process } from '@/components/practice/Shared';
 import { site } from '@/data/site';
 import { pageMeta } from '@/lib/seo';
 
 const path = '/about';
-export const metadata: Metadata = pageMeta({ path, title: `About ${site.name} · Vastu & Numerology, Delhi NCR`, description: `${site.name} offers Vastu and numerology consultations in Hindi and English, online and in person across Delhi NCR.` });
+export const metadata = pageMeta({ path, title: `About ${site.name} · ${site.brand}` });
 
-export default function AboutPage() {
-  const p = site.photo;
+export default function About() {
   return (
-    <PageShell crumb="About">
-      <JsonLd path={path} crumbs={[{ name: 'Home', path: '/' }, { name: 'About', path }]} />
-      <section className="pg-hero pg-greige">
-        <div className="pg-wrap pg-split pg-about">
-          {p && <div className="portrait tick"><Image src={p.src} alt={p.alt} fill priority sizes="(max-width: 900px) 92vw, 40vw" style={{ objectFit: 'cover', objectPosition: p.focus || 'center' }} /></div>}
-          <div>
-            <p className="label">About</p><h1 className="display pg-h1">{site.name}</h1><p className="pg-stand">{site.disciplines.join(' & ')} · Delhi NCR</p>
-            {site.bio?.map((t, i) => <p key={i} className="pg-lede">{t}</p>)}
-            <dl className="pg-dl"><div><dt className="label">Consultations</dt><dd>{site.modes.join(' · ')}</dd></div><div><dt className="label">Languages</dt><dd>{site.languages.join(' · ')}</dd></div><div><dt className="label">Serving</dt><dd>{site.areaServed.join(' · ')}</dd></div></dl>
+    <>
+      <JsonLd
+        path={path}
+        crumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'About', path },
+        ]}
+      />
+      <section className="hero about">
+        <div className="wrap hero-grid">
+          <div className="intro">
+            <Label>About the consultant</Label>
+            <h1>
+              {site.firstName} <em>Purii</em>
+            </h1>
+            <p className="lead">
+              Anshikaa Purii offers Vastu and numerology consultations in Hindi and English.
+            </p>
+            <p>
+              For a Vastu consultation, she studies the directions and layout of your home or workplace. In a
+              numerology session, she reads your name and birth date together in the context of a question you
+              bring.
+            </p>
+            <p>
+              Meet online or in person, with site visits available across{' '}
+              {site.areaServed.slice(0, -1).join(', ')} and Faridabad.
+            </p>
+            <Book />
           </div>
+          <Portrait />
         </div>
       </section>
-    </PageShell>
+      <Facts />
+      <Process />
+    </>
   );
 }

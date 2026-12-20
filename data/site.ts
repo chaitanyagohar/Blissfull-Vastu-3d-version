@@ -5,25 +5,27 @@ export type Step = { title: string; text: string };
 export type Service = { id: 'vastu' | 'numerology' | 'astrology'; index: string; title: string; text: string; path: string; image: string; draft: boolean };
 export type Social = { label: string; handle: string; url: string | null };
 
+const canBook = Boolean(process.env.NEXT_PUBLIC_WHATSAPP || process.env.NEXT_PUBLIC_EMAIL || process.env.NEXT_PUBLIC_BOOKING_URL);
 export const site = {
+  canBook,
   brand: 'Blissfull Vastu',
   name: 'Anshikaa Purii',
   firstName: 'Anshikaa',
   disciplines: ['Vastu', 'Numerology'],
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.example.com', // e.g. https://www.blissfullvastu.com
-  stage: 'proposal' as 'proposal' | 'live',
-  demo: true,
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000', // e.g. https://www.blissfullvastu.com
+  stage: (process.env.NEXT_PUBLIC_SITE_URL && process.env.NEXT_PUBLIC_LIVE === 'true' ? 'live' : 'proposal') as 'proposal' | 'live',
+  demo: process.env.NEXT_PUBLIC_LIVE !== 'true',
   astrology: false,
   description: 'Blissfull Vastu: Vastu and numerology consultations with Anshikaa Purii, online and in person across Delhi NCR, in Hindi and English.',
   languages: ['Hindi', 'English'],
   areaServed: ['Delhi', 'Gurugram', 'Noida', 'Ghaziabad', 'Faridabad'],
   modes: ['Online consultations', 'In-person consultations', 'Site visits across Delhi NCR'],
   contact: {
-    whatsapp: null as string | null, // DEMO
-    phone: '+91 00000 00000' as string | null, // DEMO
-    email: 'hello@example.com' as string | null, // DEMO
+    whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || null,
+    phone: process.env.NEXT_PUBLIC_PHONE || null,
+    email: process.env.NEXT_PUBLIC_EMAIL || null,
     city: 'New Delhi' as string | null,
-    bookingUrl: null as string | null
+    bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || null
   },
   address: { street: null as string | null, locality: 'South Delhi', city: 'New Delhi', region: 'Delhi', postalCode: null as string | null, country: 'IN', verified: false }, // DEMO
   social: [
