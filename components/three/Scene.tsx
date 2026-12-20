@@ -13,13 +13,13 @@ import CameraRig from './CameraRig';
 import HeroOrnaments from './HeroOrnaments';
 import Tattva from './Tattva';
 
-export default function Scene() {
+export default function Scene({ planets }: { planets: boolean }) {
   const { scene } = useThree();
   useEffect(() => { scene.background = S.bg; }, [scene]);
   useFrame(() => { sample(); }, -1);
   return (
     <>
-      <Lights /><CameraRig /><Ground /><Tiles /><HeroOrnaments /><PlanLines /><PlanLabels /><Tattva /><LoShuPath /><Numerals /><Navagraha /><Jaali /><Dust />
+      <Lights /><CameraRig /><Ground /><Tiles /><HeroOrnaments /><PlanLines /><PlanLabels /><Tattva /><LoShuPath /><Numerals />{planets && <Navagraha />}<Jaali /><Dust />
     </>
   );
 }

@@ -1,34 +1,19 @@
-'use client';
-import { useRef, type CSSProperties } from 'react';
-import { useScrub } from '@/lib/useScrub';
-
-const WORDS = [
-  { w: 'Space', t: 'Every home and workplace is a plan of directions.' },
-  { w: 'Number', t: 'Every name and date of birth carries numbers.' },
-  { w: 'Energy', t: 'Traditional practice reads how the two interact.' },
-  { w: 'Life', t: 'So the places and choices around you feel right.' }
-];
+import VastuCompass from '@/components/editorial/VastuCompass';
 
 export default function Philosophy() {
-  const ref = useRef<HTMLElement>(null);
-  useScrub(ref, (tl) => {
-    WORDS.forEach((_, i) => {
-      const at = 0.04 + i * 0.23;
-      tl.fromTo(`.pw-${i}`, { opacity: 0, yPercent: 30 }, { opacity: 1, yPercent: 0, duration: 0.07 }, at);
-      tl.to(`.pw-${i}`, { opacity: 0, yPercent: -20, duration: 0.05 }, at + 0.17);
-    });
-  });
   return (
-    <section ref={ref} id="philosophy" data-chapter="1" className="chapter" style={{ '--h': '320vh' } as CSSProperties} aria-labelledby="idea-title">
+    <section id="philosophy" data-chapter="1" className="chapter" aria-labelledby="idea-title">
       <div className="stage">
-        <h2 id="idea-title" className="label stage-label">The idea</h2>
-        {WORDS.map((x, i) => (
-          <div key={x.w} className={`pword pw-${i}`}>
-            <span className="label">{String(i + 1).padStart(2, '0')} / 04</span>
-            <p className="display pword-w">{x.w}</p>
-            <p>{x.t}</p>
+        <div className="split-copy">
+          <p className="label">The nine squares</p>
+          <h2 id="idea-title" className="display h2">One grid, <em>two readings.</em></h2>
+          <p className="lede">Start with a square and divide it into nine. In Vastu, each part marks a place in your home. In numerology, each holds a number.</p>
+          <div className="jump-links">
+            <a href="#vastu">Explore the directions ↓</a>
+            <a href="#numerology">Find your numbers ↓</a>
           </div>
-        ))}
+        </div>
+        <div className="static-dial" aria-hidden="true"><VastuCompass /></div>
       </div>
     </section>
   );

@@ -45,7 +45,7 @@ function craters(g: CanvasRenderingContext2D, w: number, h: number, count: numbe
 }
 
 export function planetTexture(id: string, lite: boolean) {
-  const w = lite ? 512 : 1024, h = w / 2, key = `${id}-${w}`;
+  const w = lite ? 256 : 1024, h = w / 2, key = `${id}-${w}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const n = fbm(w, h, 8, 4, id.length * 17 + 3);

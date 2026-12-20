@@ -35,4 +35,10 @@
   .rows { gap: 6px 14px; margin-top: 10px; }
   .rows dd { font-size: 12.5px; }
 }
-@media (prefers-reduced-motion: reduce) { .inner { animation: none; } .card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .inner { animation: none; } .card { transition: none; } }@media(max-width: 1000px) {
+  .card { width: 39vw; right: var(--pad); }
+}
+@media(max-width: 820px) {
+  .card { position: relative; inset: auto; margin: -64px var(--pad) 64px; width: auto; display: none; }
+  .show { display: block; }
+}

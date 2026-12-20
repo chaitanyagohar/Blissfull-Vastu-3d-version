@@ -4,11 +4,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import sharp from 'sharp';
-import ffmpeg from 'ffmpeg-static';
+const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
 
 const ROOT = process.cwd(), SRC = path.join(ROOT, 'media-src'), PUB = path.join(ROOT, 'public');
 const slots = JSON.parse(await fs.readFile(path.join(ROOT, 'data/media.slots.json'), 'utf8'));
-const run = (args) => new Promise((res, rej) => { const p = spawn(ffmpeg, args, { stdio: ['ignore', 'ignore', 'pipe'] }); let err = ''; p.stderr.on('data', (d) => { err = (err + d).slice(-2000); }); p.on('close', (c) => (c === 0 ? res() : rej(new Error(err)))); });
+const run = (args) => new Promise((res, rej) => { const p = spawn(ffmpeg, args, { stdio: ['ignore', 'ignore', 'pipe'] }); let err = ''; p.stderr.on('data', (d) => { err = (err + d).slice(-2000); }); p.on('error', rej); p.on('close', (c) => (c === 0 ? res() : rej(new Error(err)))); });
 const exists = async (f) => { try { await fs.access(f); return true; } catch { return false; } };
 
 await fs.mkdir(SRC, { recursive: true });

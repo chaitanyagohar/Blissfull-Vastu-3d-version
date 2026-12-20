@@ -1,0 +1,38 @@
+.screen {
+  display: none; position: fixed; inset: 0; z-index: 90; place-items: center;
+  color: var(--gold); isolation: isolate;
+}
+.screen[data-arrival] { display: grid; animation: failsafe 3.2s steps(1, end) forwards; }
+.screen::before, .screen::after {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; width: calc(50% + 1px);
+  background: radial-gradient(ellipse 100% 70% at right, #2c2e1d, #101510);
+}
+.screen::before { left: 0; }
+.screen::after { right: 0; transform: scaleX(-1); }
+.identity { text-align: center; display: grid; justify-items: center; }
+.dial { position: relative; width: clamp(116px, 11vw, 176px); aspect-ratio: 1; margin-bottom: 28px; }
+.dial > svg:first-child { position: absolute; inset: 0; color: var(--gold); animation: turn 1.22s var(--ease) both; }
+.symbol { position: absolute; inset: 8%; width: 84%; }
+.symbol :global(.mark-ring), .symbol :global(.mark-grid) > * {
+  stroke-width: .55; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .8s ease-in-out forwards;
+}
+.symbol :global(.mark-grid) > * { animation-delay: .15s; }
+.symbol :global(.mark-centre) { animation: glow .9s ease-in-out .2s infinite alternate; }
+.name { font: 400 clamp(44px, 5vw, 76px)/1 var(--serif); color: var(--ivory); letter-spacing: -.02em; }
+.signature, .skip { font: 500 10px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .24em; }
+.signature { margin-top: 16px; }
+.name, .signature { animation: appear .65s var(--ease) .18s backwards; }
+.skip { position: absolute; right: var(--pad); bottom: max(24px, env(safe-area-inset-bottom)); min-height: 48px; letter-spacing: .14em; }
+.skip svg { display: inline; margin-left: 7px; vertical-align: middle; }
+.screen[data-arrival="opening"] { pointer-events: none; }
+.screen[data-arrival="opening"]::before { animation: left .52s cubic-bezier(.65,0,.22,1) forwards; }
+.screen[data-arrival="opening"]::after { animation: right .52s cubic-bezier(.65,0,.22,1) forwards; }
+.screen[data-arrival="opening"] .identity, .screen[data-arrival="opening"] button { opacity: 0; transition: opacity .16s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes turn { from { opacity: 0; transform: rotate(-45deg) scale(.86); } to { opacity: .72; } }
+@keyframes glow { from { opacity: .12; } to { opacity: 1; fill: #ffe1a7; } }
+@keyframes appear { from { opacity: 0; transform: translateY(10px); } }
+@keyframes left { to { transform: translateX(-101%); } }
+@keyframes right { to { transform: translateX(101%) scaleX(-1); } }
+@keyframes failsafe { to { visibility: hidden; pointer-events: none; } }
+@media(prefers-reduced-motion: reduce) { .screen[data-arrival] { display: none; } }

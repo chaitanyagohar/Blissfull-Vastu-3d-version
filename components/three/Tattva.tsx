@@ -43,10 +43,13 @@ export default function Tattva() {
 
   useFrame(() => {
     const P = sample();
-    const d = P.i < 2 ? 0 : P.i === 2 ? easeOut(loc(2) * 2) : 1;
+    const d = P.i < 2 ? 0 : P.i === 2 ? easeOut(.52 + loc(2) * 2) : 1;
     const v = P.plan;
     group.current.visible = v > 0.01;
-    if (!group.current.visible) return;
+    if (!group.current.visible) {
+      labels.current.forEach(label => { if (label) label.style.opacity = '0'; });
+      return;
+    }
     group.current.rotation.y = P.rotY + planYaw();
     group.current.position.y = P.slab + 0.016;
     EL.forEach((e, k) => {

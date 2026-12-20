@@ -1,32 +1,35 @@
-'use client';
+import ArrowUpRight from '@/components/ui/ArrowUpRight';
 import Link from 'next/link';
 import { services } from '@/data/site';
-import { world } from '@/lib/world';
-import { bookHref, whatsappHref } from '@/lib/links';
-import Reveal from '@/components/ui/Reveal';
-import Button from '@/components/ui/Button';
+import { bookHref } from '@/lib/links';
 import Img from '@/components/media/Img';
-import { DEV } from '@/components/ui/Placeholder';
 
 export default function Services() {
   return (
     <section id="services" className="block" aria-labelledby="services-title">
-      <div className="block-head"><p className="label">Consultations</p><Reveal as="h2" className="display h2" id="services-title">Two ways to <em>begin.</em></Reveal></div>
+      <div className="block-head">
+        <h2 className="display h2" id="services-title">Choose your <em>consultation.</em></h2>
+        <p className="label"><span>Delhi NCR &amp; online</span><br /><span>Hindi &amp; English</span></p>
+      </div>
       <div className="tiles">
         {services.map((s) => (
-          <article key={s.id} className="tile-card tick" data-hot onMouseEnter={() => { world.hoverService = s.id; }} onMouseLeave={() => { world.hoverService = ''; }}>
-            <Img id={s.image} className="tile-img" sizes="(max-width: 820px) 92vw, 40vw" />
+          <article key={s.id} className="tile-card">
+            <Img id={s.image} className="tile-img" sizes="(max-width: 820px) 92vw, 41vw" />
             <div className="tile-body">
-              <div className="tile-top"><span className="label">{s.index}</span>{DEV && s.draft && <span className="draft">Draft copy · confirm with client</span>}</div>
-              <h3 className="display">{s.title}</h3>
+              <div className="tile-top label">{s.index} · {s.id === 'vastu' ? 'For your space' : 'For your name & birth date'}</div>
+              <h3 className="display">{s.id === 'vastu' ? 'Vastu' : 'Numerology'}</h3>
               <p>{s.text}</p>
               <div className="tile-actions">
-                <Button href={whatsappHref(`Hello Anshikaa, I would like to book a ${s.title.toLowerCase()}.`) || bookHref()} variant="solid">Book this</Button>
-                <Link className="link-btn" href={s.path}>Learn more</Link>
+                <Link className="btn btn-solid" href={s.path}>Explore {s.id === 'vastu' ? 'Vastu' : 'numerology'} →</Link>
+                <Link href={bookHref(s.id)} className="link-btn">Enquire<span className="sr-only"> about {s.id}</span> <ArrowUpRight /></Link>
               </div>
             </div>
           </article>
         ))}
+      </div>
+      <div className="service-links">
+        <a className="link-btn" href="#philosophy">Try the interactive grid ↓</a>
+        <a className="link-btn" href="#approach">How consultations work ↓</a>
       </div>
     </section>
   );

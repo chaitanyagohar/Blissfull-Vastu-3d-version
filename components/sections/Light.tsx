@@ -1,22 +1,21 @@
-'use client';
-import { useRef, type CSSProperties } from 'react';
-import { useScrub } from '@/lib/useScrub';
-import Img from '@/components/media/Img';
+import Image from 'next/image';
 
 export default function Light() {
-  const ref = useRef<HTMLElement>(null);
-  useScrub(ref, (tl) => {
-    tl.fromTo('.copy', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.12 }, 0.2).fromTo('.light-photo', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.15 }, 0.3).to(['.copy', '.light-photo'], { opacity: 0, duration: 0.1 }, 0.86);
-  });
   return (
-    <section ref={ref} id="light" data-chapter="5" data-theme="dark" className="chapter" style={{ '--h': '240vh' } as CSSProperties} aria-labelledby="light-title">
+    <section id="light" data-chapter="5" data-theme="dark" className="chapter" aria-labelledby="light-title">
       <div className="stage light-stage">
         <div className="copy light-copy">
-          <p className="label">Light</p>
-          <h2 id="light-title" className="display h2">The sky’s light, <em>in a real room.</em></h2>
-          <p className="lede">Where the morning reaches, where the afternoon falls, what the walls let in. A space is read in light as much as in lines.</p>
+          <p className="label">04 · Light</p>
+          <h2 id="light-title" className="display h2">Follow the <em>morning light.</em></h2>
+          <p className="lede">Where does the sunlight first touch your floor? Notice which corner warms up first, and where you prefer to sit as the light moves across the room.</p>
         </div>
-        <Img id="jaali" className="light-photo" ratio="4 / 5" sizes="(max-width: 820px) 46vw, 22vw" fig />
+        <figure className="light-photo">
+          <div className="img-frame" style={{ aspectRatio: '4 / 5' }}>
+            <Image src="/media/study.webp" alt="Light filtering through carved stone latticework onto a brass sphere" fill
+              sizes="(max-width: 820px) 100vw, 70vw" style={{ objectFit:'cover', objectPosition: '87% center' }} />
+          </div>
+          <figcaption className="label img-cap">Light through a jaali screen</figcaption>
+        </figure>
       </div>
     </section>
   );
