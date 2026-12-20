@@ -40,7 +40,7 @@ export default function Home() {
         <NavagrahaSection />
         <Light />
         <div id="studio" data-chapter="6" className="studio">
-          <About />
+          <div className="profile-band"><About /></div>
           <Approach />
           <Testimonials />
         </div>

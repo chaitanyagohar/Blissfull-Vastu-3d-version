@@ -157,7 +157,7 @@ html.compact #vastu { background: linear-gradient(90deg, var(--cream) 44%, trans
 .hud-rail:has(.hud-tick:first-of-type.on) { display: none; }
 .hud-rail:focus-within { opacity: 1 !important; }
 .portrait { border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px; }
-.profile { color: var(--ivory); background: var(--ink); box-shadow: 0 0 0 100vmax var(--ink); clip-path: inset(0 -100vmax); }
+.profile-band { color: var(--ivory); background: var(--ink); }
 .profile .label, .profile .display em, .profile .note a { color: var(--gold); }
 .profile .note a { text-decoration-color: var(--gold); }
 .profile .facts div, .profile .about-copy { border-color: #fff7db47; }
@@ -237,9 +237,8 @@ html.compact .chapter { scroll-margin-top: 0; }
 .service-links { display: flex; flex-wrap: wrap; gap: 18px 32px; justify-content: space-between; padding-top: 32px; border-top: 1px solid var(--line); }
 @media(max-width: 820px) {
   #services .block-head { display: grid; gap: 18px; }
-  #services .block-head p { text-align: left; }
   #services .block-head p br { display: none; }
-  #services .block-head p { display: flex; gap: 20px; }
+  #services .block-head p { text-align: left; display: flex; gap: 20px; flex-wrap: wrap; }
   .tile-card { grid-template-columns: 1fr; gap: 24px; padding-block: 32px; }
   .tile-card:nth-child(even) .tile-img { order: 0; }
   .tile-img .img-frame, .tile-card:nth-child(even) .img-frame { border-radius: 0 68px 0 0; }

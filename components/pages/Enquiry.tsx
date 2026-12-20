@@ -1,5 +1,6 @@
 'use client';
 
+import ArrowUpRight from '@/components/ui/ArrowUpRight';
 import { useState } from 'react';
 import { site, type ServiceId } from '@/data/site';
 import { emailHref, extProps, whatsappHref } from '@/lib/links';
@@ -56,9 +57,9 @@ export default function Enquiry({ initial }: { initial: ServiceId }) {
         <p role="status">{notice}</p>
       </div>
       <div className={s.actions}>
-        {wa && <a href={wa} {...extProps(wa)} className="btn btn-solid">Open WhatsApp ↗</a>}
-        {email && <a href={email} className="btn btn-line">Open email ↗</a>}
-        {c.bookingUrl && <a href={c.bookingUrl} {...extProps(c.bookingUrl)} className="btn btn-solid">View calendar ↗</a>}
+        {wa && <a href={wa} {...extProps(wa)} className="btn btn-solid">Open WhatsApp <ArrowUpRight /></a>}
+        {email && <a href={email} className="btn btn-line">Open email <ArrowUpRight /></a>}
+        {c.bookingUrl && <a href={c.bookingUrl} {...extProps(c.bookingUrl)} className="btn btn-solid">View calendar <ArrowUpRight /></a>}
         {c.phone && <a href={`tel:${c.phone}`} className="btn btn-line">Call {c.phone}</a>}
       </div>
       <p className={s.hint}>

@@ -1,3 +1,4 @@
+import ArrowUpRight from '@/components/ui/ArrowUpRight';
 import Link from 'next/link';
 import { services } from '@/data/site';
 import { bookHref } from '@/lib/links';
@@ -20,7 +21,7 @@ export default function Services() {
               <p>{s.text}</p>
               <div className="tile-actions">
                 <Link className="btn btn-solid" href={s.path}>Explore {s.id === 'vastu' ? 'Vastu' : 'numerology'} →</Link>
-                <Link href={bookHref(s.id)} className="link-btn">Enquire<span className="sr-only"> about {s.id}</span> ↗</Link>
+                <Link href={bookHref(s.id)} className="link-btn">Enquire<span className="sr-only"> about {s.id}</span> <ArrowUpRight /></Link>
               </div>
             </div>
           </article>
