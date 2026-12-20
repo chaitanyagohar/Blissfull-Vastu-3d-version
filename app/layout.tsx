@@ -7,7 +7,7 @@ import './globals.css';
 
 
 const serif = localFont({
-  src: [{ path: './fonts/marcellus-400.woff2', weight: '400', style: 'normal' }, { path: './fonts/instrument-serif-400-italic.woff2', weight: '400', style: 'italic' }],
+  src: [{ path: './fonts/instrument-serif-400.woff2', weight: '400', style: 'normal' }, { path: './fonts/instrument-serif-400-italic.woff2', weight: '400', style: 'italic' }],
   variable: '--font-serif', display: 'swap'
 });
 const sans = localFont({
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
   formatDetection: { telephone: false }
 };
-export const viewport: Viewport = { themeColor: '#FFF6EC', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#141b15', width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await connection();

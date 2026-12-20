@@ -1,5 +1,5 @@
 .final { position: relative; isolation: isolate; min-height: 70svh; background: var(--espresso); display: grid; place-content: center; text-align: center; padding: 96px var(--pad); }
-.final img { opacity: .37; z-index: -1; }
+.final img { opacity: .24; z-index: -1; }
 .content { display: grid; justify-items: center; gap: 28px; text-shadow: 0 1px 16px #281404; }
 .content h2 { font-size: clamp(48px, 7.8vw, 134px); max-width: 16ch; text-wrap: balance; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; text-shadow: none; }

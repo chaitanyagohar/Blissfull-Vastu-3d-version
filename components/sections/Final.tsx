@@ -11,7 +11,7 @@ export default function Final() {
       <Image src={slot('cta').file} alt="" fill sizes="100vw" style={{ objectFit: 'cover' }} />
       <div className={s.content}>
         <p className="label">Online · Delhi NCR</p>
-        <h2 id="final-title" className="display">What would you like <em>to explore?</em></h2>
+        <h2 id="final-title" className="display">Speak with <em>Anshikaa.</em></h2>
         <div className={s.actions}>
           <Button href="/contact" variant="solid">Book a consultation</Button>
           {wa && <Button href={wa}>WhatsApp</Button>}

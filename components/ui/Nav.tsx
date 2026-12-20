@@ -43,7 +43,7 @@ export default function Nav() {
   });
 
   return (
-    <header ref={header} className={s.nav}>
+    <header ref={header} className={home ? `${s.nav} ${s.home}` : s.nav}>
       <div className={s.row}>
         <Link href={home ? '#top' : '/'} className={s.brand}>
           <Mark className={s.logo} />

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Story from '@/components/providers/Story';
 import WorldLoader from '@/components/three/WorldLoader';
 import Nav from '@/components/ui/Nav';
+import Arrival from '@/components/ui/Arrival';
 import Hud from '@/components/ui/Hud';
 import JsonLd from '@/components/seo/JsonLd';
 import Hero from '@/components/sections/Hero';
@@ -24,6 +25,7 @@ export const metadata: Metadata = pageMeta({ path: '/' });
 export default function Home() {
   return (
     <Story>
+      <Arrival />
       <JsonLd path="/" />
       <WorldLoader />
       <Iris />

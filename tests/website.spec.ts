@@ -164,3 +164,51 @@ test('service links keep the right mobile chapter in view with reduced motion', 
     expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(72);
   }
 });
+
+test('the loading screen opens once per tab and can be skipped before hydration', async ({page}) => {
+  // Observe the parser-time transition even on a fast local response.
+  await page.addInitScript(() => {
+    const screenStates: string[] = [];
+    Object.assign(window, { screenStates });
+    new MutationObserver(records => {
+      for (const record of records) {
+        const el = record.target as HTMLElement;
+        const state = el.dataset.arrival;
+        screenStates.push(state ?? 'closed');
+        if (state === 'drawing' && location.search === '?skip') el.querySelector('button')!.click();
+      }
+    }).observe(document, { attributes: true, attributeFilter: ['data-arrival'], subtree: true });
+  });
+  const stages = () => page.evaluate(() => (window as Window & {screenStates?: string[]}).screenStates);
+  await page.goto('/');
+  await expect.poll(stages, {timeout: 7000}).toContain('closed');
+  expect((await stages())?.[0]).toBe('drawing');
+  await expect(page.locator('#arrival')).toBeHidden();
+  await page.reload();
+  expect(await stages()).toEqual([]);
+  await page.evaluate(() => sessionStorage.removeItem('blissfull:intro'));
+  await page.goto('/?skip');
+  expect(await stages()).toEqual(['drawing', 'closed']);
+  await expect(page.locator('#arrival')).toBeHidden();
+  await expect(page.locator('#hero-title')).toBeInViewport();
+});
+
+test('anchors, reduced motion and script-free visits bypass the loading screen', async ({page, browser, baseURL}) => {
+  await page.goto('/#services');
+  await expect(page.locator('#arrival')).toBeHidden();
+  expect(await page.evaluate(() => sessionStorage.getItem('blissfull:intro'))).toBeNull();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await expect(page.locator('#arrival')).toBeHidden();
+  expect(await page.evaluate(() => sessionStorage.getItem('blissfull:intro'))).toBeNull();
+  const noScript = await browser.newContext({javaScriptEnabled:false, baseURL});
+  try {
+    const visitor = await noScript.newPage();
+    await visitor.goto('/');
+    await expect(visitor.locator('#arrival')).toBeHidden();
+    await expect(visitor.locator('#hero-title')).toBeVisible();
+    await expect(visitor.locator('#top a[href*="/contact"]')).toHaveCount(1);
+  } finally {
+    await noScript.close();
+  }
+});

@@ -13,7 +13,7 @@ export default function Footer() {
       <div className={s.top}>
         <div className={s.intro}>
           <div className={s.compass} aria-hidden="true"><VastuCompass onDark /></div>
-          <p className={s.tag}>Space has a <em>language.</em></p>
+          <p className={s.tag}>A home in <em>harmony.</em></p>
         </div>
 
         <nav className={s.col} aria-label="Pages">
