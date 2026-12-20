@@ -96,6 +96,8 @@ test('mobile menu supports focus restoration, Escape and service navigation', as
 test('reduced motion keeps the tools functional without a canvas or birth date requests', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#vastu');
+  await expect(page.locator('html')).toHaveClass(/compact/);
+  await expect(page.locator('#vastu-title')).toBeInViewport();
   await page.getByRole('button', {name:'North-east'}).click();
   await expect(page.locator('.zone-name')).toHaveText('North-east');
   const requests: string[] = [];
@@ -147,4 +149,18 @@ test('visitors can compare services before the scene, check preparation and enqu
   await expect(page.getByText(/Both types of consultation/)).toBeVisible();
   await page.getByRole('link', {name:'Enquire about numerology'}).click();
   await expect(page.getByRole('radio', {name:'Numerology'})).toBeChecked();
+});
+
+test('service links keep the right mobile chapter in view with reduced motion', async ({page}) => {
+  await page.setViewportSize({width:390, height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const [service, label] of [['numerology', 'Try the Lo Shu grid'], ['vastu', 'Explore the nine zones']]) {
+    await page.goto('/' + service + '-consultation');
+    await page.getByRole('link', { name: label }).click();
+    await expect(page).toHaveURL(new RegExp('/#' + service + '$'));
+    await expect(page.locator('html')).toHaveClass(/compact/);
+    const heading = page.locator('#' + service + ' h2');
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(72);
+  }
 });

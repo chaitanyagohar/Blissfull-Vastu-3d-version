@@ -203,10 +203,10 @@ html.compact .chapter { scroll-margin-top: 0; }
 @media(max-height: 740px) {
   .chapter { min-height: 0; scroll-margin-top: 0; }
   .stage { position: relative; min-height: auto; padding-block: 64px; }
-  .immersive .stage { min-height: 115svh; }
+  html:not(.compact) .stage { min-height: 115svh; }
 }
 @media(max-height: 740px) and (max-width: 820px) {
-  .immersive .stage { padding: 34svh 0 0; }
+  html:not(.compact) .stage { padding: 34svh 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
