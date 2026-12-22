@@ -10,7 +10,7 @@ const E = 1.5 * GAP + 0.02, RING = 2.75;
 const DIRS: [string, number][] = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
 function vis() {
   const P = sample();
-  const d = P.i < 2 ? 0 : P.i === 2 ? easeOut(loc(2) * 2) : 1;
+  const d = P.i < 2 ? 0 : P.i === 2 ? easeOut(.48 + loc(2) * 2) : 1;
   const v = Math.max(P.plan, world.hoverService === 'vastu' ? 0.75 * P.dim : 0);
   return { P, d: Math.max(d, world.hoverService === 'vastu' ? 1 : 0), v };
 }

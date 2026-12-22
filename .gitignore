@@ -6,3 +6,8 @@ out
 *.log
 media-src/*
 !media-src/README.txt
+
+!.env.example
+*.tsbuildinfo
+playwright-report/
+test-results/

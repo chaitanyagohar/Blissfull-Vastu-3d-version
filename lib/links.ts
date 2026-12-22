@@ -1,10 +1,12 @@
-import { site } from '@/data/site';
+import { site, type ServiceId } from '@/data/site';
 
-const digits = (s: string) => s.replace(/[^\d]/g, '');
-export function whatsappHref(msg = `Hello ${site.firstName}, I would like to book a consultation.`) {
-  return site.contact.whatsapp ? `https://wa.me/${digits(site.contact.whatsapp)}?text=${encodeURIComponent(msg)}` : null;
+export function whatsappHref(message = 'Hello Anshikaa, I’d like to ask about a consultation.', number = site.contact.whatsapp) {
+  return number ? `https://wa.me/${number.slice(1)}?text=${encodeURIComponent(message)}` : null;
 }
-export function bookHref() {
-  return site.contact.bookingUrl || whatsappHref() || (site.contact.email ? `mailto:${site.contact.email}?subject=${encodeURIComponent(`Consultation request · ${site.brand}`)}` : '/contact');
+export function emailHref(message: string, email = site.contact.email) {
+  return email ? `mailto:${email}?subject=Consultation%20request&body=${encodeURIComponent(message)}` : null;
+}
+export function bookHref(service?: ServiceId) {
+  return service ? `/contact?service=${service}` : '/contact';
 }
 export const extProps = (h: string) => (/^https?:/.test(h) ? { target: '_blank', rel: 'noopener noreferrer' } : {});

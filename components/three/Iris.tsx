@@ -3,7 +3,6 @@
    into space — a circle opens from the Sun through the peach screen, edged by a bronze ring;
    back to light — black opens from the jaali's light with a warm peach bloom. */
 import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
 import { world } from '@/lib/world';
 import s from './Iris.module.css';
 
@@ -46,8 +45,8 @@ export default function Iris() {
         mask(b, `radial-gradient(circle at ${x}px ${y}px, transparent ${r * 0.55}px, #000 ${r}px)`);
       } else { b.style.display = 'none'; }
     };
-    gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
+    window.addEventListener('story:progress', tick);
+    return () => window.removeEventListener('story:progress', tick);
   }, []);
 
   return (

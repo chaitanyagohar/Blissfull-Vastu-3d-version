@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
-import SmoothScroll from '@/components/providers/SmoothScroll';
+import Story from '@/components/providers/Story';
 import WorldLoader from '@/components/three/WorldLoader';
-import Loader from '@/components/three/Loader';
 import Nav from '@/components/ui/Nav';
+import Arrival from '@/components/ui/Arrival';
 import Hud from '@/components/ui/Hud';
-import Cursor from '@/components/ui/Cursor';
 import JsonLd from '@/components/seo/JsonLd';
 import Hero from '@/components/sections/Hero';
 import Philosophy from '@/components/sections/Philosophy';
@@ -25,23 +24,22 @@ export const metadata: Metadata = pageMeta({ path: '/' });
 
 export default function Home() {
   return (
-    <SmoothScroll>
+    <Story>
+      <Arrival />
       <JsonLd path="/" />
-      <Loader />
       <WorldLoader />
       <Iris />
       <Nav />
       <Hud />
-      <Cursor />
       <main id="main">
         <Hero />
+        <div className="consultation-intro"><Services /></div>
         <Philosophy />
         <Vastu />
         <Numerology />
         <NavagrahaSection />
         <Light />
         <div id="studio" data-chapter="6" className="studio">
-          <Services />
           <About />
           <Approach />
           <Testimonials />
@@ -49,6 +47,6 @@ export default function Home() {
         <Final />
       </main>
       <Footer />
-    </SmoothScroll>
+    </Story>
   );
 }

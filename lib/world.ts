@@ -10,3 +10,7 @@ export function detectEnv() {
   world.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   world.lite = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
 }
+// Shared with the render loop. Updating the scene must not rerender the page.
+export function setWorld(changes: Partial<typeof world>) {
+  Object.assign(world, changes);
+}

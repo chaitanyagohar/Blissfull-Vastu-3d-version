@@ -1,12 +1,17 @@
+import { connection } from 'next/server';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { site } from '@/data/site';
 import { SEO_TITLE } from '@/lib/seo';
 import './globals.css';
-import './type.css';
 
+
+const opening = localFont({
+  src: './fonts/instrument-serif-400.woff2', weight: '400',
+  variable: '--font-opening', display: 'swap', preload: false
+});
 const serif = localFont({
-  src: [{ path: './fonts/marcellus-400.woff2', weight: '400', style: 'normal' }],
+  src: [{ path: './fonts/marcellus-400.woff2', weight: '400', style: 'normal' }, { path: './fonts/instrument-serif-400-italic.woff2', weight: '400', style: 'italic' }],
   variable: '--font-serif', display: 'swap'
 });
 const sans = localFont({
@@ -22,7 +27,7 @@ const mono = localFont({
     { path: './fonts/ibm-plex-mono-400.woff2', weight: '400', style: 'normal' },
     { path: './fonts/ibm-plex-mono-500.woff2', weight: '500', style: 'normal' }
   ],
-  variable: '--font-mono', display: 'swap'
+  preload: false, variable: '--font-mono', display: 'swap'
 });
 
 export const metadata: Metadata = {
@@ -38,9 +43,10 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: '#FFF6EC', width: 'device-width', initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   return (
-    <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en-IN" className={`${opening.variable} ${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         {children}

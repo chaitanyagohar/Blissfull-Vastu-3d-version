@@ -61,7 +61,7 @@ export function Numerals() {
       holders.current[n]?.position.set(x, slabHeight(n) + (focus && P.nums > 0.5 ? 0.3 : 0) + 0.42, z);
       const el = els.current[n];
       if (!el) continue;
-      const present = world.dob ? (world.dob.counts[n] > 0 ? 1 : 0.25) : Math.max(0.15, clamp(prog * 9 - (n - 1) + 0.5));
+      const present = world.dob ? (world.dob.counts[n] > 0 ? 1 : 0.25) : Math.max(0.68, clamp(prog * 9 - (n - 1) + 0.5));
       el.style.opacity = String(v * present);
       el.style.color = focus ? '#674C37' : col;
     }

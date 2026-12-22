@@ -1,4 +1,4 @@
-/* Site sound: a music file played as a seamless loop (Web Audio), soft chimes on chapter change.
+/* Site sound: streamed looping music, soft chimes on chapter change.
    Falls back to the generated drone if the file is missing. Only loads when the visitor turns sound on. */
 
 const TRACK = '/audio/ambient.mp3';  // your music file in public/audio/
@@ -19,20 +19,12 @@ function ensure() {
   master.connect(ctx.destination);
 }
 
-/* seamless loop: decoded into memory, so there is no gap at the loop point */
-async function startMusic() {
-  try {
-    const res = await fetch(TRACK);
-    if (!res.ok) throw new Error('missing');
-    const buffer = await ctx!.decodeAudioData(await res.arrayBuffer());
-    const src = ctx!.createBufferSource();
-    src.buffer = buffer;
-    src.loop = true;
-    src.connect(master!);
-    src.start();
-  } catch {
-    startDrone();
-  }
+let music: HTMLAudioElement | null = null;
+function startMusic() {
+  const player = new Audio(TRACK);
+  player.loop = true;
+  ctx!.createMediaElementSource(player).connect(master!);
+  music = player;
 }
 
 /* backup: the original generated drone */
@@ -51,7 +43,13 @@ function startDrone() {
 export function soundOn() {
   ensure();
   void ctx!.resume();
-  if (!started) { started = true; void startMusic(); }
+  if (!started) { started = true; startMusic(); }
+  if (music) {
+    const player = music;
+    void player.play().catch(() => {
+      if (on && player === music) { music = null; startDrone(); }
+    });
+  }
   master!.gain.cancelScheduledValues(ctx!.currentTime);
   master!.gain.setTargetAtTime(VOLUME, ctx!.currentTime, 3);   // gentle fade-in
   on = true;
@@ -59,6 +57,7 @@ export function soundOn() {
 
 export function soundOff() {
   if (ctx && master) master.gain.setTargetAtTime(0, ctx.currentTime, 0.4);  // quick fade-out
+  music?.pause();
   on = false;
 }
 

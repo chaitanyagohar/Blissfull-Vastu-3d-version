@@ -29,8 +29,8 @@ export default function Navagraha() {
     const sphere = new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75));
     const mats: Record<string, THREE.Material> = {}, atm: Record<string, THREE.Material> = {};
     for (const g of GRAHAS) {
-      if (g.kind === 'planet') mats[g.id] = new THREE.MeshStandardMaterial({ map: planetTexture(g.tex!, lite), roughness: 0.95, metalness: 0 });
-      else if (g.kind === 'star') mats[g.id] = new THREE.MeshBasicMaterial({ map: planetTexture('sun', lite) });
+      if (g.kind === 'planet') mats[g.id] = new THREE.MeshStandardMaterial({ map: planetTexture(g.tex!, true), roughness: 0.95, metalness: 0 });
+      else if (g.kind === 'star') mats[g.id] = new THREE.MeshBasicMaterial({ map: planetTexture('sun', true) });
       else mats[g.id] = new THREE.MeshBasicMaterial({ color: '#030306' });
       if (g.atmos) atm[g.id] = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: { c: { value: new THREE.Color(g.atmos) }, o: { value: 0.9 } }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
     }
@@ -58,14 +58,17 @@ export default function Navagraha() {
   }, [lite]);
 
   useEffect(() => {
-    if (!media.planetTextures) return;
+    if (!media.planetTextures || lite) return;
+    let cancelled = false;
+    const maps: THREE.Texture[] = [];
     const loader = new THREE.TextureLoader();
     for (const g of GRAHAS) {
       if (!g.tex || !media.planets[g.tex]) continue;
-      loader.load(media.planets[g.tex], (t) => { t.colorSpace = THREE.SRGBColorSpace; const m = res.mats[g.id] as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial; m.map = t; m.needsUpdate = true; });
+      loader.load(media.planets[g.tex], (t) => { if (cancelled) { t.dispose(); return; } maps.push(t); t.colorSpace = THREE.SRGBColorSpace; const m = res.mats[g.id] as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial; m.map = t; m.needsUpdate = true; });
     }
-    loader.load(media.planets.saturnRing, (t) => { t.colorSpace = THREE.SRGBColorSpace; res.ringMat.map = t; res.ringMat.needsUpdate = true; });
-  }, [res]);
+    loader.load(media.planets.saturnRing, (t) => { if (cancelled) { t.dispose(); return; } maps.push(t); t.colorSpace = THREE.SRGBColorSpace; res.ringMat.map = t; res.ringMat.needsUpdate = true; });
+    return () => { cancelled = true; maps.forEach(t => t.dispose()); };
+  }, [lite, res]);
 
   const tmp = useMemo(() => new THREE.Vector3(), []), end = useMemo(() => new THREE.Vector3(), []), centre = useMemo(() => new THREE.Vector3(0, 0.25, 0), []);
   const proj = useMemo(() => new THREE.Vector3(), []);
@@ -109,7 +112,7 @@ export default function Navagraha() {
       if (spin && !world.reduced) spin.rotation.y += dt * (g.kind === 'star' ? 0.03 : 0.12);
       labels.current[g.id]?.position.set(tmp.x, tmp.y + sc * 1.7 + 0.14, tmp.z);
       const el = labelEls.current[g.id];
-      if (el) { el.style.opacity = String(P.orbit * (1 - fin) * (P.i === 6 ? 0 : 1) * (focus ? 1 : 0.75)); el.classList.toggle('hot', focus); }
+      if (el) { el.style.opacity = String(P.orbit * (1 - fin) * (P.i === 6 ? 0 : 1) * (focus ? 1 : 0)); el.classList.toggle('hot', focus); }
       if (g.id === 'surya') {
         sunLight.current.position.copy(tmp);
         proj.copy(tmp).project(state.camera);
